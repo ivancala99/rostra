@@ -191,6 +191,11 @@ section>.aparte{margin-top:56px}
 .lado>h3{margin-top:26px}.lado>h3:first-child{margin-top:0}
 .claves{list-style:none;max-width:64ch;border-top:1px solid var(--linea)}
 .claves li{padding:13px 0;border-bottom:1px solid var(--linea)}
+.puertas{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.abre{display:inline-flex;align-items:center;min-height:40px;padding:6px 15px;border:1px solid currentColor;border-radius:99px;font-size:.92rem;line-height:1.25;text-decoration:none;color:inherit}
+.abre::after{content:"↗";margin-inline-start:.5em;font-size:.9em}
+.abre.pide{border-style:dashed;border-color:var(--linea);opacity:.86}
+.abre:hover{background:light-dark(#0c0c0c,#fff);color:light-dark(#fff,#0c0c0c);opacity:1}
 .original{font-style:italic;color:var(--suave)}
 .cita-grande{font:400 23px/1.36 var(--tec);letter-spacing:-.015em;margin:0 0 .5em;max-width:32em}
 h1.cita-grande{font-size:clamp(28px,4.400vw,48px);line-height:1.14;letter-spacing:-.025em}

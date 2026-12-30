@@ -256,6 +256,17 @@
     d.addEventListener('click', e => { if (e.target.closest('a,button')) d.close(); }); d.addEventListener('close', () => d.remove());
   }
 
+  /* Cada lectura con su puerta: enlaces abiertos o búsqueda en bibliotecas */
+  const enBiblio = q => `https://search.worldcat.org/search?q=${encodeURIComponent(q)}`;
+  const acceso = ([t, u]) => t !== 'B' ? `<a class="abre" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`
+    : u.startsWith('10.') ? `<a class="abre pide" href="https://doi.org/${esc(u)}" target="_blank" rel="noopener">Ficha del artículo</a>` : `<a class="abre pide" href="${esc(enBiblio(u))}" target="_blank" rel="noopener">Buscar en bibliotecas</a>`;
+  const lecturas = (l = [], a = []) => `<ul class="claves">${l.map((x, i) => `<li>${fmt(x)}${a[i]?.length ? `<span class="puertas">${a[i].map(acceso).join('')}</span>` : ''}</li>`).join('')}</ul>`;
+  const CONSEGUIR = `<p>Lo imprescindible se abre gratis. Muchas traducciones son antiguas: sirven para entender y para el ejercicio, pero no cites palabras exactas de ellas sin comprobarlas.</p><ul>
+    <li><b>Tu universidad.</b> Con tu usuario puedes abrir muchos de los artículos marcados como «Ficha del artículo» y sacar los libros. Lo que no tengan, pídelo por préstamo interbibliotecario.</li>
+    <li><b>La biblioteca pública.</b> El carné sirve también para eBiblio, el préstamo gratuito de libros electrónicos.</li>
+    <li><b>Quien lo escribió.</b> Un correo de dos líneas pidiendo el artículo suele funcionar.</li>
+    <li><b>Si compras uno,</b> la <em>Retórica</em> de Aristóteles en bolsillo (Alianza). Si compras dos, <em>El imperio retórico</em> de Perelman.</li></ul>`;
+
   /* La semana se recorre paso a paso: un solo paso a la vista */
   let paso = {};
   const pasoDe = id => paso[id] || (cuantas(id) ? (TAREAS.find(([k]) => !prog(id)[k]) || ['idea'])[0] : 'idea');
@@ -264,7 +275,7 @@
     const li = a => `<ul class="claves">${a.map(x => `<li>${fmt(x)}</li>`).join('')}</ul>`;
     const DENTRO = {
       idea: () => `${ps(s.d)}<h2>Quédate con esto</h2>${li(s.k)}${relac(s.r, 'Para tirar del hilo')}`,
-      lee: () => `<h2>Lo imprescindible</h2>${li(s.l2 || [])}${s.l4 ? `<h2>Si tienes más tiempo</h2>${li(s.l4)}` : ''}`,
+      lee: () => `<h2>Lo imprescindible</h2>${lecturas(s.l2, s.a2)}${s.l4 ? `<h2>Si tienes más tiempo</h2>${lecturas(s.l4, s.a4)}` : ''}${pliega('conseguir', false, 'Cómo conseguir lo que no está abierto', CONSEGUIR)}`,
       haz: () => `<h2>El ejercicio</h2><p class="grande">${fmt(s.h)}</p><div class="botones"><a class="boton sec" href="#grabaciones" data-grab="${s.id}">Puntuar la grabación</a></div>`,
       cantera: () => `<h2>Para tus talleres</h2><p class="grande">${fmt(s.c)}</p>${relac(s.x, 'Te puede servir')}`,
       comprueba: () => `<h2>¿Te acuerdas?</h2><p>Contesta en voz alta y después abre la respuesta. Al terminar, estas preguntas volverán de vez en cuando.</p>${s.p.map((q, j) => pliega(`q-${s.id}-${j}`, false, fmt(q.q), `<p>${fmt(q.a)}</p>`, 'preg')).join('')}`
@@ -348,7 +359,7 @@
     `<p>${fmt(r.d)}</p><h2>Fíjate en esto</h2><ul class="claves">${r.k.map(x => `<li>${fmt(x)}</li>`).join('')}</ul><h2>Llévate algo</h2><p>${fmt(r.h)}</p>${r.l ? `<h2>Dónde leerlo</h2><p>${fmt(r.l)}${r.w ? ` <a href="${esc(r.w)}" target="_blank" rel="noopener">Abrir el texto</a>` : ''}</p>` : ''}`, lateral(r));
   V.cita = r => marco(`${volver('citas')}<header class="cab"><div style="display:flex;gap:10px;justify-content:space-between;align-items:flex-start"><h1 class="cita-grande">${entre(r)}</h1>${estrella(r.id)}</div></header>`,
     `<p><b>${fmt(r.a)}</b>. ${fmt(r.s || '')}</p><p><span class="sello${r.v === 'original' ? ' solida' : r.v === 'falsa' ? ' mito' : ''}">${ESTADO[r.v]}</span></p>${r.o ? `<h2>En el original</h2><p class="original">${esc(r.o)}</p>` : ''}<h2>${r.v === 'falsa' ? 'Qué se sabe' : 'Cuándo usarla'}</h2><p>${fmt(r.u)}</p><div class="botones"><button type="button" class="boton sec" data-act="copiar" data-id="${r.id}">Copiar la cita</button></div>`, lateral(r));
-  V.libro = r => marco(cabecera(r, '', `<p class="meta">${NIVEL[r.n]}. ${COLS.libros.g[r.c]}.</p>`), `<p>${refer(r)}</p>${r.d ? `<p>${fmt(r.d)}</p>` : ''}${leido(r) ? `<p>${leido(r)}</p>` : ''}<div class="botones"><button type="button" class="boton sec" data-act="copiar" data-id="${r.id}">Copiar la referencia</button></div>`, lateral(r));
+  V.libro = r => marco(cabecera(r, '', `<p class="meta">${NIVEL[r.n]}. ${COLS.libros.g[r.c]}.</p>`), `<p>${refer(r)}</p>${r.d ? `<p>${fmt(r.d)}</p>` : ''}${leido(r) ? `<p>${leido(r)}</p>` : ''}<div class="botones">${r.u ? `<a class="boton" href="${esc(r.u)}" target="_blank" rel="noopener">Leer gratis</a>` : `<a class="boton" href="${esc(enBiblio(llano(r.t) + ' ' + llano(r.a).split(',')[0]))}" target="_blank" rel="noopener">Buscar en bibliotecas</a>`}<button type="button" class="boton sec" data-act="copiar" data-id="${r.id}">Copiar la referencia</button></div>${r.u && !r.doi ? '<p class="meta">La copia abierta puede ser otra traducción u otra edición.</p>' : ''}`, lateral(r));
 
   /* Fichas de la cantera */
   V.dinamica = r => marco(cabecera(r, `<p class="cita-grande">${fmt(r.o)}</p>`),
